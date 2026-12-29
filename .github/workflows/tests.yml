@@ -67,7 +67,14 @@ jobs:
 
       - run: brew test-bot --only-setup
 
+      # Style and audit give the same result on every runner (`brew readall` already
+      # checks all OSes and arches), so the macos-26 and ubuntu-latest legs cover it.
+      # It is left off the Intel leg because `brew style` needs shellcheck, which
+      # homebrew-core no longer bottles for Intel macOS: the Intel runner builds it
+      # from source (Haskell) and hits the job's 45-minute limit. The Intel leg still
+      # sets up Homebrew and builds and tests changed formulae on Intel.
       - name: Style and audit the tap
+        if: matrix.os != 'macos-15-intel'
         run: brew test-bot --only-tap-syntax
 
       - name: Build and test changed formulae
